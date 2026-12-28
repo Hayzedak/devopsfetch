@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Fake docker with no reachable daemon unless FAKE_DOCKER=up
+case "$1" in
+  info) [[ "${FAKE_DOCKER:-down}" == up ]] ;;
+  images) printf 'REPOSITORY   TAG   IMAGE ID   CREATED   SIZE\nnginx   1.27   abc123   2 weeks ago   190MB\n' ;;
+  ps) printf 'NAMES   IMAGE   STATUS   PORTS\nweb   nginx:1.27   Up 3 hours   0.0.0.0:8080->80/tcp\n' ;;
+  inspect) [[ "$*" == *" web"* ]] && { [[ "$*" == *--format* ]] && echo "Name: /web"; true; } ;;
+  *) exit 1 ;;
+esac

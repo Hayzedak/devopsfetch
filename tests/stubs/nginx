@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Fake nginx -T output: two files, three server blocks, nested location blocks
+cat << 'OUT'
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+# configuration file /etc/nginx/nginx.conf:
+http {
+    include /etc/nginx/sites-enabled/*;
+}
+# configuration file /etc/nginx/sites-enabled/shop:
+server {
+    listen 80;
+    listen [::]:80;
+    server_name shop.example.com www.shop.example.com;
+    location / {
+        proxy_pass http://127.0.0.1:8080;
+    }
+}
+server {
+    listen 443 ssl;
+    server_name shop.example.com; # tls
+    location /api { return 200; }
+}
+# configuration file /etc/nginx/sites-enabled/default:
+server {
+    listen 8081 default_server;
+    server_name _;
+}
+OUT

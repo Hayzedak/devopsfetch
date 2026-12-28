@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Fake `id -nG USER`; everything else goes to the real id
+if [[ "${1:-}" == -nG ]]; then echo "$2 sudo docker"; else exec /usr/bin/id "$@"; fi

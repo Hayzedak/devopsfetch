@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Fake getent passwd [user]
+db='root:x:0:0:root:/root:/bin/bash
+daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin
+admin:x:1000:1000:Admin User:/home/admin:/bin/bash
+ad:x:1001:1001::/home/ad:/bin/bash
+nobody:x:65534:65534:nobody:/nonexistent:/usr/sbin/nologin'
+[[ "$1" == passwd ]] || exit 2
+if [[ -n "${2:-}" ]]; then
+  awk -F: -v u="$2" '$1 == u { print; found = 1 } END { exit !found }' <<< "${db}"
+else
+  echo "${db}"
+fi

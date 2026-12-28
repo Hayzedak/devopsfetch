@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Fake lastlog -u USER
+echo "Username         Port     From             Latest"
+case "$2" in
+  admin) echo "admin            pts/0    10.0.0.5         Sun Jul 21 10:15:02 +0000 2024" ;;
+  *) echo "$2                                          **Never logged in**" ;;
+esac

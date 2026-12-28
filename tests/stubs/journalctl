@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Echo the arguments so tests can check the normalised time window
+echo "journalctl $*"

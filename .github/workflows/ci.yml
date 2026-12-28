@@ -1,0 +1,53 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-test:
+    name: shellcheck / bats
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: shellcheck
+        run: shellcheck devopsfetch.sh tests/stubs/* && shellcheck -s bash tests/*.bats
+      - name: Install bats
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq bats
+      - name: Unit tests (fake ss, nginx, docker, getent, lastlog, journalctl)
+        run: bats tests/
+
+  smoke:
+    name: install + service on a real host
+    runs-on: ubuntu-latest
+    needs: lint-test
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Real commands, no stubs
+        run: |
+          ./devopsfetch.sh -p
+          ./devopsfetch.sh -p 22 || true
+          ./devopsfetch.sh -u
+          ./devopsfetch.sh -u "$(id -un)"
+          ./devopsfetch.sh -d
+          ./devopsfetch.sh -t "10 minutes ago" | head -20
+      - name: --install sets up the binary, service, log and logrotate
+        run: |
+          sudo ./devopsfetch.sh --install
+          sleep 5
+          systemctl is-active devopsfetch
+          test -x /usr/local/bin/devopsfetch
+          sudo grep -q "devopsfetch snapshot" /var/log/devopsfetch.log
+          # not world-writable any more
+          [ "$(stat -c %a /var/log/devopsfetch.log)" = "640" ]
+          sudo logrotate --debug /etc/logrotate.d/devopsfetch
+      - name: --uninstall removes it again
+        run: |
+          sudo /usr/local/bin/devopsfetch --uninstall
+          if systemctl is-active --quiet devopsfetch; then exit 1; fi
+          test ! -e /usr/local/bin/devopsfetch
