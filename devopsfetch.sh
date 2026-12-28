@@ -262,6 +262,8 @@ ${LOG_FILE} {
     missingok
     notifempty
     copytruncate
+    # /var/log is group-writable (syslog) on Ubuntu; without su logrotate skips the file
+    su root adm
 }
 EOF
   cat > /etc/systemd/system/devopsfetch.service << EOF
